@@ -18,6 +18,8 @@
   p{font-size:17px;line-height:1.6;margin:0 0 28px}
   .btn{display:block;width:100%;padding:16px;border-radius:999px;border:2px solid var(--indigo);
     background:var(--jade);color:var(--indigo);font-size:17px;font-weight:700;text-decoration:none;margin-bottom:12px}
+  .btn2{display:block;width:100%;padding:14px;border-radius:999px;border:2px solid var(--indigo);
+    background:transparent;color:var(--indigo);font-size:16px;font-weight:600;text-decoration:none;margin-bottom:18px}
   .sub{display:block;font-size:15px;color:var(--indigo);opacity:.7;text-decoration:underline}
   .hide{display:none}
 </style>
@@ -28,6 +30,7 @@
   <p id="msg">네이버 앱으로 이동하고 있어요.<br>잠시만 기다려 주세요.</p>
   <div id="manual" class="hide">
     <a id="appBtn" class="btn" href="#">네이버 앱에서 열기</a>
+    <a id="safariBtn" class="hide" href="#">사파리에서 열기</a>
     <a id="webBtn" class="sub" href="#">여기서 계속 보기</a>
   </div>
 </div>
@@ -66,8 +69,12 @@
     "S.browser_fallback_url=" + enc + ";end";
 
   var appLink = isAndroid ? androidIntent : iosScheme;
+  var inInstagram = /Instagram|Barcelona|Threads|FBAN|FBAV/i.test(ua);
   document.getElementById("appBtn").href = appLink;
   document.getElementById("webBtn").href = target;
+  // 아이폰 사파리로 열기 (iOS 17 이상)
+  var safariBtn = document.getElementById("safariBtn");
+  if (safariBtn) safariBtn.href = "x-safari-" + target;
 
   // 인스타·카톡 등 앱 안 브라우저가 아니거나, 이미 네이버 앱 안이면 바로 스토어로
   if (!inSocialApp || inNaverApp || (!isAndroid && !isIOS)) {
@@ -77,6 +84,14 @@
 
   var left = false;
   document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
+
+  // 아이폰 인스타는 자동 이동을 막기 때문에, 손님이 버튼을 직접 누르게 한다
+  if (isIOS && inInstagram) {
+    document.getElementById("msg").innerHTML = "인스타그램 안에서는 로그인이 필요해요.<br>네이버 앱에서 열면 바로 구매할 수 있어요.";
+    document.getElementById("manual").className = "";
+    if (safariBtn) safariBtn.className = "btn2";
+    return;
+  }
 
   // 네이버 앱 열기 시도
   location.href = appLink;
